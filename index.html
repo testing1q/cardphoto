@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#08090d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="암호">
+<link rel="manifest" href="manifest.webmanifest">
+<title> </title>
+<style>
+:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#08090d;color:#f5f5f7}body{min-height:100svh;display:flex;justify-content:center;align-items:center;padding:env(safe-area-inset-top) 22px env(safe-area-inset-bottom);background:radial-gradient(ellipse at 50% 26%,#292d37 0,#141720 48%,#08090d 100%);-webkit-tap-highlight-color:transparent}.phone{width:min(100%,390px);text-align:center;padding:34px 12px 26px}.lockicon{width:23px;height:27px;margin:0 auto 25px;border:2px solid #d9dbe2;border-radius:6px;position:relative;opacity:.95}.lockicon:before{content:"";position:absolute;width:11px;height:10px;border:2px solid #d9dbe2;border-bottom:0;border-radius:9px 9px 0 0;left:4px;top:-10px}.heading{font-size:21px;font-weight:600;margin:0 0 10px}.sub{font-size:14px;color:#a8abb4;margin:0 0 30px}.dots{display:flex;justify-content:center;gap:18px;margin:0 auto 36px}.dot{width:11px;height:11px;border:1px solid #d9dbe0;border-radius:50%}.dot.filled{background:#f4f4f6;border-color:#f4f4f6}.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 20px;max-width:290px;margin:auto}.key{height:68px;border:0;border-radius:50%;background:rgba(255,255,255,.095);color:white;font-size:29px;font-weight:300;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}.key:active{background:rgba(255,255,255,.25)}.key small{display:block;font-size:8px;letter-spacing:2px;margin-top:2px;color:#d2d3d8}.key.blank{visibility:hidden}.bottom{display:flex;justify-content:space-between;max-width:290px;margin:24px auto 0;font-size:14px;color:#d6d7dc}.bottom button{background:none;border:0;color:inherit;font:inherit;padding:8px}.result{display:none;position:fixed;inset:0;background:#090a0e;z-index:5;overflow:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom))}.result.show{display:block}.result-inner{max-width:520px;margin:0 auto}.result h2{font-size:20px;margin:6px 0 8px}.result p{color:#b3b6c0;font-size:13px;line-height:1.55}.preview{width:100%;aspect-ratio:3/4;border-radius:9px;overflow:hidden;background:#57391f;margin:15px 0;box-shadow:0 18px 48px #0009}.preview canvas{width:100%;height:100%;display:block}.primary,.secondary{width:100%;border:0;border-radius:12px;padding:15px;font-size:16px;font-weight:600;margin-top:10px}.primary{background:#f4f4f6;color:#111}.secondary{background:#252832;color:#f4f4f6}.tiny{font-size:11px!important;color:#818692!important}.error{min-height:18px;color:#ffb3b3;font-size:12px;margin-top:12px}
+</style></head>
+<body>
+<main class="phone" id="entry">
+ <div class="lockicon" aria-hidden="true"></div>
+ <h1 class="heading">암호 입력</h1><p class="sub">계속하려면 암호를 입력하십시오.</p>
+ <div class="dots" id="dots"><i class="dot"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+ <div class="keypad" id="keypad">
+  <button class="key" data-n="1">1<small>&nbsp;</small></button><button class="key" data-n="2">2<small>ABC</small></button><button class="key" data-n="3">3<small>DEF</small></button>
+  <button class="key" data-n="4">4<small>GHI</small></button><button class="key" data-n="5">5<small>JKL</small></button><button class="key" data-n="6">6<small>MNO</small></button>
+  <button class="key" data-n="7">7<small>PQRS</small></button><button class="key" data-n="8">8<small>TUV</small></button><button class="key" data-n="9">9<small>WXYZ</small></button>
+  <button class="key blank" tabindex="-1" aria-hidden="true"></button><button class="key" data-n="0">0<small>&nbsp;</small></button><button class="key blank" tabindex="-1" aria-hidden="true"></button>
+ </div>
+ <div class="bottom"><button id="cancel">취소</button><button id="delete">삭제</button></div>
+ <div class="error" id="error"></div>
+</main>
+<section class="result" id="result"><div class="result-inner">
+ <h2> </h2><p id="details"> </p>
+ <div class="preview"><canvas id="photo" width="1086" height="1448"></canvas></div>
+ <button class="primary" id="save">이미지 저장</button><button class="secondary" id="again">처음으로</button>
+ <p class="tiny" id="saveNote">마지막 숫자를 누르면 저장 화면이 열립니다. 공유 메뉴에서 ‘이미지 저장’을 선택하세요.</p>
+ </div></section>
+<script>
+const stack=['Js','2h','3d','6c','ac','8h','4d','jc','kc','5s','8c','qc','qd','7c','9h','8s','6h','10h','ad','2s','9s','2c','qs','10c','5h','jh','5d','as','8d','7s','3s','3h','kd','ah','10s','6d','7d','3c','2d','4s','7h','9d','ks','kh','9c','5c','qh','6s','4h','10d','4c','jd'];
+const suits={s:'♠',h:'♥',d:'♦',c:'♣'},redSuit=s=>s==='h'||s==='d';
+let digits='',currentBlob=null;const dots=[...document.querySelectorAll('.dot')],entry=document.getElementById('entry'),result=document.getElementById('result'),canvas=document.getElementById('photo'),ctx=canvas.getContext('2d');
+const bg=new Image();bg.src='./tabletop.jpg';bg.onload=()=>{};
+function update(){dots.forEach((d,i)=>d.classList.toggle('filled',i<digits.length));}
+function cardName(c){return c.slice(0,-1)+suits[c.slice(-1)];}
+function roundRect(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);}
+function drawIndex(c,rank,suit,x,y,w,scale=1,rotate=false){c.save();if(rotate){c.translate(x,y);c.rotate(Math.PI);x=0;y=0;}c.fillStyle=redSuit(suit)?'#c51f32':'#17191d';c.textAlign='left';c.textBaseline='top';c.font=`700 ${Math.round(46*scale)}px Georgia,serif`;c.fillText(rank,x,y);c.font=`${Math.round(43*scale)}px Georgia,serif`;c.fillText(suits[suit],x,y+Math.round(43*scale));c.restore();}
+function pipPositions(rank){const mid=[[.5,.5]],rows={2:[[.5,.18],[.5,.82]],3:[[.5,.18],[.5,.5],[.5,.82]],4:[[.28,.2],[.72,.2],[.28,.8],[.72,.8]],5:[[.28,.2],[.72,.2],[.5,.5],[.28,.8],[.72,.8]],6:[[.28,.18],[.72,.18],[.28,.5],[.72,.5],[.28,.82],[.72,.82]],7:[[.28,.18],[.72,.18],[.5,.34],[.28,.5],[.72,.5],[.28,.82],[.72,.82]],8:[[.28,.16],[.72,.16],[.5,.33],[.28,.5],[.72,.5],[.5,.67],[.28,.84],[.72,.84]],9:[[.28,.16],[.72,.16],[.28,.33],[.72,.33],[.5,.5],[.28,.67],[.72,.67],[.28,.84],[.72,.84]],10:[[.28,.14],[.72,.14],[.5,.27],[.28,.39],[.72,.39],[.28,.61],[.72,.61],[.5,.73],[.28,.86],[.72,.86]]};return rows[rank]||mid;}
+function makeFace(card){const c=document.createElement('canvas');c.width=440;c.height=500;const g=c.getContext('2d'),rank=card.slice(0,-1),suit=card.slice(-1),color=redSuit(suit)?'#c51f32':'#17191d';g.fillStyle='#fbf8f0';roundRect(g,2,2,436,496,17);g.fill();g.strokeStyle='#e2ddd2';g.lineWidth=2;roundRect(g,5,5,430,490,14);g.stroke();drawIndex(g,rank,suit,25,20,70,.92,false);
+ if(['j','q','k'].includes(rank)){g.strokeStyle='#d5c7a9';g.lineWidth=5;roundRect(g,82,75,276,350,18);g.stroke();g.fillStyle=color;g.font='bold 160px Georgia';g.textAlign='center';g.textBaseline='middle';g.fillText(rank.toUpperCase(),220,230);g.font='100px Georgia';g.fillText(suits[suit],220,330);g.fillStyle='#b7a889';g.font='bold 24px Georgia';g.fillText('✦  ✦  ✦',220,390);
+ }else{g.fillStyle=color;const ps=rank==='a'?[[.5,.5]]:pipPositions(Number(rank));ps.forEach(([x,y])=>{g.save();g.translate(x*440,y*500);if(y>.5)g.rotate(Math.PI);g.textAlign='center';g.textBaseline='middle';g.font=`${rank==='a'?150:68}px Georgia`;g.fillText(suits[suit],0,0);g.restore();});if(rank==='a'){g.strokeStyle='#d8c8a8';g.lineWidth=4;g.beginPath();g.arc(220,250,105,0,Math.PI*2);g.stroke();}}
+ drawIndex(g,rank,suit,365,435,60,.82,true);return c;}
+function affine(p0,p1,p2,q0,q1,q2){const den=p0.x*(p1.y-p2.y)+p1.x*(p2.y-p0.y)+p2.x*(p0.y-p1.y);const a=(q0.x*(p1.y-p2.y)+q1.x*(p2.y-p0.y)+q2.x*(p0.y-p1.y))/den;const c=(q0.x*(p2.x-p1.x)+q1.x*(p0.x-p2.x)+q2.x*(p1.x-p0.x))/den;const e=(q0.x*(p1.x*p2.y-p2.x*p1.y)+q1.x*(p2.x*p0.y-p0.x*p2.y)+q2.x*(p0.x*p1.y-p1.x*p0.y))/den;const b=(q0.y*(p1.y-p2.y)+q1.y*(p2.y-p0.y)+q2.y*(p0.y-p1.y))/den;const d=(q0.y*(p2.x-p1.x)+q1.y*(p0.x-p2.x)+q2.y*(p1.x-p0.x))/den;const f=(q0.y*(p1.x*p2.y-p2.x*p1.y)+q1.y*(p2.x*p0.y-p0.x*p2.y)+q2.y*(p0.x*p1.y-p1.x*p0.y))/den;return[a,b,c,d,e,f];}
+function warp(source,dest){const sw=source.width,sh=source.height,src=[{x:0,y:0},{x:sw,y:0},{x:sw,y:sh},{x:0,y:sh}],tri=[[0,1,2],[0,2,3]];ctx.save();tri.forEach(ids=>{const [i,j,k]=ids,p=src[i],q=src[j],r=src[k],P=dest[i],Q=dest[j],R=dest[k],m=affine(p,q,r,P,Q,R);ctx.save();ctx.beginPath();ctx.moveTo(P.x,P.y);ctx.lineTo(Q.x,Q.y);ctx.lineTo(R.x,R.y);ctx.closePath();ctx.clip();ctx.setTransform(...m);ctx.drawImage(source,0,0);ctx.restore();});ctx.restore();}
+function renderPhoto(pred,bottom){
+ // Base photo: two naturally overlapping packets; only the lower packet's index peeks out.
+ const W=1086,H=1448;
+ canvas.width=W;canvas.height=H;
+ ctx.clearRect(0,0,W,H);ctx.drawImage(bg,0,0,W,H);
+ // The spectator-named card is the actual top face. Match the perspective of the top packet.
+ const upper=makeFace(pred);
+ warp(upper,[
+  {x:418,y:429},{x:785,y:450},{x:760,y:933},{x:294,y:900}
+ ]);
+ // Replace the reference photo's sample Q♥ with the calculated cut-card index.
+ // The small patch is restricted to the exposed corner of the lower packet.
+ if(bottom){
+   ctx.save();
+   ctx.beginPath();ctx.moveTo(800,884);ctx.lineTo(823,891);ctx.lineTo(825,991);ctx.lineTo(802,984);ctx.closePath();ctx.clip();
+   const patch=ctx.createLinearGradient(786,884,825,1000);patch.addColorStop(0,'#faf7ef');patch.addColorStop(.55,'#f3efe6');patch.addColorStop(1,'#e9e3d8');
+   ctx.fillStyle=patch;ctx.fillRect(798,880,30,120);
+   // Tiny, naturally rotated index, with the rest hidden under the upper packet.
+   const rank=bottom.slice(0,-1),suit=bottom.slice(-1),col=redSuit(suit)?'#bd2635':'#17191d';
+   ctx.translate(820,977);ctx.rotate(Math.PI);
+   ctx.fillStyle=col;ctx.textAlign='left';ctx.textBaseline='top';
+   ctx.font='700 18px Georgia,serif';ctx.fillText(rank,0,0);
+   ctx.font='17px Georgia,serif';ctx.fillText(suits[suit],0,16);
+   ctx.restore();
+ }
+}
+function saveAutomatically(){const note=document.getElementById('saveNote');try{const data=canvas.toDataURL('image/jpeg',.94),raw=atob(data.split(',')[1]),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);const blob=new Blob([bytes],{type:'image/jpeg'});currentBlob=blob;const file=new File([blob],`prediction-${Date.now()}.jpg`,{type:'image/jpeg'});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){const sharing=navigator.share({files:[file],title:'예언 사진'});sharing.then(()=>{note.textContent='공유 메뉴에서 ‘이미지 저장’을 선택하면 사진 앱에 저장됩니다.';}).catch(e=>{if(e.name==='AbortError')note.textContent='저장을 취소했습니다. 아래 이미지 저장 버튼을 눌러 다시 열 수 있습니다.';else note.textContent='공유 화면을 열지 못했습니다. 아래 이미지 저장 버튼을 눌러 주세요.';});return;}const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=file.name;a.click();note.textContent='이미지를 다운로드했습니다. iPhone에서는 파일을 열어 공유 > 이미지 저장을 선택하세요.';setTimeout(()=>URL.revokeObjectURL(url),60000);}catch(e){note.textContent='저장 화면을 자동으로 열지 못했습니다. 아래 이미지 저장 버튼을 눌러 주세요.';}}
+function finish(){const P=Number(digits.slice(0,2)),N=Number(digits.slice(2,4));if(P<1||P>52||N<1||N>52){document.getElementById('error').textContent='01부터 52까지 입력해 주세요.';digits='';update();return;}const K=(P-N+52)%52,pred=stack[P-1],bottom=K===0?null:stack[K-1];renderPhoto(pred,bottom);document.getElementById('details').textContent=' '; entry.style.display='none';result.classList.add('show');saveAutomatically();}
+document.getElementById('keypad').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(!b||digits.length>=4)return;digits+=b.dataset.n;update();if(digits.length===4)finish();});document.getElementById('delete').onclick=()=>{digits=digits.slice(0,-1);update();document.getElementById('error').textContent='';};document.getElementById('cancel').onclick=()=>{digits='';update();document.getElementById('error').textContent='';};document.getElementById('again').onclick=()=>{digits='';update();result.classList.remove('show');entry.style.display='';};document.getElementById('save').onclick=saveAutomatically;
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
